@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety net: Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Reusable, hardened security primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'que.euroscale@gmail.com' || (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'Active' &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        )
+      );
+    }
+    
+    function isManager() {
+      return isSignedIn() && (
+        request.auth.token.email == 'que.euroscale@gmail.com' || (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'Active' && (
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager' ||
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+          )
+        )
+      );
+    }
+
+    function isViewer() {
+      return isSignedIn() && (
+        request.auth.token.email == 'que.euroscale@gmail.com' || (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'Active' && (
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'viewer' ||
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager' ||
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+          )
+        )
+      );
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users Collection Rules ---
+    match /users/{userId} {
+      allow read: if isViewer();
+      allow write: if isAdmin();
+    }
+
+    // --- Events Collection Rules ---
+    match /events/{eventId} {
+      allow read: if true; // Publicly readable for submission dropdowns
+      allow write: if isAdmin() || isManager();
+    }
+
+    // --- Vehicles Collection Rules ---
+    match /vehicles/{vehicleId} {
+      allow read: if true; // Publicly readable for submission dropdowns
+      allow write: if isAdmin() || isManager();
+    }
+
+    // --- Event Vehicle Assignments Rules ---
+    match /eventVehicleAssignments/{assignmentId} {
+      allow read: if true; // Publicly readable for form matching
+      allow write: if isAdmin() || isManager();
+    }
+
+    // --- Expenses Collection Rules ---
+    match /expenses/{expenseId} {
+      allow create: if true; // Public submission
+      allow read: if isViewer();
+      allow update, delete: if isManager() || isAdmin();
+    }
+
+    // --- Expense Categories Collection Rules ---
+    match /expenseCategories/{categoryId} {
+      allow read: if isViewer();
+      allow write: if isManager() || isAdmin();
+    }
+
+    // --- Expense Approvals Collection Rules ---
+    match /expenseApprovals/{approvalId} {
+      allow read: if isViewer();
+      allow create: if isManager() || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // --- Fuel Records Collection Rules ---
+    match /fuelRecords/{recordId} {
+      allow create: if true; // Public submission (validated at application level)
+      allow read: if isViewer();
+      allow update, delete: if isManager() || isAdmin();
+    }
+
+    // --- Audit Logs Collection Rules ---
+    match /auditLogs/{logId} {
+      allow create: if true; // Public submissions can write audit logs
+      allow read: if isViewer();
+      allow write: if isAdmin();
+    }
+  }
+}

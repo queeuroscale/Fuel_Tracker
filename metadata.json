@@ -1,0 +1,6 @@
+{
+  "name": "FuelTrack Event",
+  "description": "Mobile-first Fuel Record Management for event crews and admins to submit, log, and track fuel expenses.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

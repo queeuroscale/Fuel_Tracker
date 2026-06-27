@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role details",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "manager"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Event definition",
+      "type": "object",
+      "properties": {
+        "eventName": { "type": "string" },
+        "clientName": { "type": "string" },
+        "location": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["upcoming", "active", "completed", "cancelled"] }
+      },
+      "required": ["eventName", "clientName", "location", "startDate", "endDate", "status"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Vehicle asset",
+      "type": "object",
+      "properties": {
+        "vehicleName": { "type": "string" },
+        "plateNumber": { "type": "string" },
+        "convoyNumber": { "type": "number" },
+        "vehicleType": { "type": "string", "enum": ["car", "van", "pickup", "lorry", "motorcycle"] },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleName", "plateNumber", "vehicleType", "status"]
+    },
+    "EventVehicleAssignment": {
+      "title": "EventVehicleAssignment",
+      "description": "Vehicle convoy assignment to an event",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "convoyNumber": { "type": "number" },
+        "assignedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "vehicleId", "convoyNumber"]
+    },
+    "FuelRecord": {
+      "title": "FuelRecord",
+      "description": "Fuel operational reporting record",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string" },
+        "submissionDate": { "type": "string", "format": "date-time" },
+        "eventId": { "type": "string" },
+        "eventName": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "vehicleName": { "type": "string" },
+        "submittedBy": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "amountPaid": { "type": "number" },
+        "receiptUrl": { "type": "string" },
+        "fuelType": { "type": "string", "enum": ["RON95", "RON97", "Diesel", ""] },
+        "litres": { "type": "number" },
+        "remarks": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "submissionDate", "eventId", "eventName", "vehicleId", "vehicleName", "submittedBy", "phoneNumber", "amountPaid", "receiptUrl"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Audit log for actions",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "required": ["action", "timestamp", "userId", "details"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "General event expenses",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string" },
+        "submissionDate": { "type": "string", "format": "date-time" },
+        "eventId": { "type": "string" },
+        "eventName": { "type": "string" },
+        "expenseType": { "type": "string", "enum": ["Fuel", "Toll", "Parking", "Accommodation", "Cash Advance", "Miscellaneous"] },
+        "submittedBy": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "amount": { "type": "number" },
+        "receiptUrl": { "type": "string" },
+        "remarks": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "rejectionReason": { "type": "string" },
+        "approvedBy": { "type": "string" },
+        "approvalDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "submissionDate", "eventId", "eventName", "expenseType", "submittedBy", "phoneNumber", "amount", "receiptUrl", "status"]
+    },
+    "ExpenseCategory": {
+      "title": "ExpenseCategory",
+      "description": "Predefined category metadata",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "description"]
+    },
+    "ExpenseApproval": {
+      "title": "ExpenseApproval",
+      "description": "Log of expense workflow approvals",
+      "type": "object",
+      "properties": {
+        "expenseId": { "type": "string" },
+        "action": { "type": "string", "enum": ["approved", "rejected"] },
+        "approverEmail": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "remarks": { "type": "string" }
+      },
+      "required": ["expenseId", "action", "approverEmail", "timestamp"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "User",
+      "description": "Registered Admin/Manager users"
+    },
+    "events": {
+      "schema": "Event",
+      "description": "Events collection"
+    },
+    "vehicles": {
+      "schema": "Vehicle",
+      "description": "Vehicles collection"
+    },
+    "eventVehicleAssignments": {
+      "schema": "EventVehicleAssignment",
+      "description": "Vehicle event assignments with convoy numbers"
+    },
+    "fuelRecords": {
+      "schema": "FuelRecord",
+      "description": "Fuel submissions"
+    },
+    "expenses": {
+      "schema": "Expense",
+      "description": "General event expenses"
+    },
+    "expenseCategories": {
+      "schema": "ExpenseCategory",
+      "description": "Predefined categories for expenses"
+    },
+    "expenseApprovals": {
+      "schema": "ExpenseApproval",
+      "description": "Expense review decision history"
+    },
+    "auditLogs": {
+      "schema": "AuditLog",
+      "description": "Audit logs for operations"
+    }
+  }
+}
